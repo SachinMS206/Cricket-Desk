@@ -1,0 +1,7 @@
+cache/
+raw/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.pt
+results/market.csv

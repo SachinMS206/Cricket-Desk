@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cricketdesk"
+version = "1.0.0"
+description = "In-play pricing, market making and honest model testing on 18 seasons of T20 cricket"
+authors = [{ name = "Sachin Misra-Sharp" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "lightgbm"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+charts = ["matplotlib", "pillow"]
+tracking = ["opencv-python-headless", "ultralytics"]
+
+[tool.setuptools]
+packages = ["cricketdesk"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
