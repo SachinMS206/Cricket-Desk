@@ -57,13 +57,24 @@ The gap to the benchmark is -0.0006, with a 95% range of -0.0039 to +0.0025. Tha
 - **I dropped a claim.** I first reported that the controls cost 9% of income. Under other customers it ranges from a small cost to a small gain, so it was noise.
 - **No proven edge.** Trading against the simple model as if it were the market made £44 a match on the test seasons, with a 95% range of -£66 to +£163.
 
+## Watch the models run
+
+![Four simulations: a chase played out 5,000 times, two desks trading the same match, all 140 test matches, and 1,000 simulated shots](media/models-running.gif)
+
+[Full-quality video](media/models-running.mp4), filmed from the real code by [`scripts/simulations.py`](scripts/simulations.py):
+
+1. **Monte Carlo against the exact price.** 5,000 simulated finishes of a real chase won 51.1% of the time. Backward induction says 51.4%, inside the sampling error of 0.7 points.
+2. **Two desks, one match.** Same prices and customers. One leans its quotes against its position.
+3. **All 140 test matches.** The profit or loss of both desks in each.
+4. **1,000 simulated shots** fired at the shot model, to check its odds are honest.
+
 ## One shot, priced from video
 
 The same idea at a smaller scale: will this ball reach the rope? I tracked a cover drive from two moving TV cameras, rebuilt it in metres, and ran a particle filter that only ever sees the past.
 
 | | |
 |---|---|
-| ![Thousands of possible futures narrowing as the ball travels](media/how-one-shot-is-priced.gif) | The chance opens at 47%, falls to about 24% when the ball lands and loses pace, and passes 95% two seconds after contact.<br><br>**Checks left out of the fit**<br>Delivery speed: 143 km/h, 90% range 134 to 152. The TV speed gun read 138.2.<br>One fielder, placed separately by both cameras: 0.2 m apart.<br><br>**Calibration on 1,000 simulated shots**<br>Brier score 0.133, against 0.248 for always quoting the average. |
+| ![Thousands of possible futures narrowing as the ball travels](media/how-one-shot-is-priced.gif) | The chance opens at 47%, falls to about 21% when the ball lands and loses pace, and passes 95% 2.1 seconds after contact.<br><br>**Checks left out of the fit**<br>Delivery speed: 143 km/h, 90% range 134 to 152. The TV speed gun read 138.2.<br>One fielder, placed separately by both cameras: 0.2 m apart.<br><br>**Calibration on 1,000 simulated shots**<br>Brier score 0.133, against 0.248 for always quoting the average. |
 
 ![The shot rebuilt in 3D](media/one-shot-in-3d.gif)
 
@@ -84,7 +95,7 @@ python tracking/forecast.py             # price the tracked shot
 python scripts/run_all.py               # download the data and rebuild every result, 10 to 20 minutes
 python scripts/robustness.py            # try to break the headline results
 python scripts/export_pages.py          # rebuild the web page data
-python scripts/charts.py && python scripts/videos.py
+python scripts/charts.py && python scripts/videos.py && python scripts/simulations.py
 ```
 
 <details>

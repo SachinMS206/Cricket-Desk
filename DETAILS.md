@@ -87,7 +87,9 @@ New batters probably play safe, and set batters take more risks. The data cannot
 4. **Recover height.** The ball's path along the ground is straight, so each line of sight meets an upright plane at one point.
 5. **Weigh by gravity.** Of 400 disturbed solves, those in which the ball falls at the right rate count for more.
 
-The filter then follows 20,000 versions of the shot, each with its own speed, bounce and grass drag. The starting range for drag comes from [ball-roll tests on natural turf](https://core.ac.uk/download/213012619.pdf) and [sports-turf standards](https://store.astm.org/stp25348s.html), not from this clip. Starting from slower or faster grass moves the low point from about 24% to anywhere between 12% and 38%.
+The filter then follows 200,000 versions of the shot, each with its own speed, bounce and grass drag. The starting range for drag comes from [ball-roll tests on natural turf](https://core.ac.uk/download/213012619.pdf) and [sports-turf standards](https://store.astm.org/stp25348s.html), not from this clip. Starting from slower or faster grass moves the low point from about 21% to anywhere between 10% and 35%.
+
+With 20,000 versions the low point wandered between 19% and 24% from one random seed to the next. With 200,000 it stays at 21%.
 
 The first version failed its own calibration test. Events it called 1% likely happened 21% of the time, because the filter collapsed onto a few versions. Resampling with the full covariance between speed and drag fixed it.
 

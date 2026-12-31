@@ -194,7 +194,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--calibrate", action="store_true")
     times, seen, rope = load_shot()
-    for r in track(times, seen, rope)[::6]:
+    for r in track(times, seen, rope, n=200000)[::6]:
         far = " to ".join(f"{d:.0f}" for d in r["distance"][::2])
         print(f"{r['t']:.2f}s  {r['p']:4.0%} chance of the rope ({rope:.0f} m); would run {far} m")
     if parser.parse_args().calibrate:

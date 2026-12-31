@@ -365,7 +365,7 @@ def shot_scenes():
     import forecast
 
     times, seen, rope = forecast.load_shot()
-    rows = forecast.track(times, seen, rope, n=20000, keep_particles=2500)
+    rows = forecast.track(times, seen, rope, n=200000, keep_particles=2500)
     replay = json.loads(forecast.SHOT.read_text())["replay"]
     data = dict(rows=rows, rope=rope, replay=replay, times=times, seen=seen)
     return [(scene_shot, data, 16)]
