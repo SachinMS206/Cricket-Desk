@@ -79,7 +79,47 @@ Ordinary customers trade around the desk's own fair price, so the average is bui
 
 New batters probably play safe, and set batters take more risks. The data cannot separate the two.
 
-## 6. Tracking a shot from television
+## 6. Other leagues, and whether prices move the right amount
+
+The plan in [PROTOCOL.md](PROTOCOL.md) was written before any of these numbers existed.
+
+| | Matches | Engine minus benchmark | 95% range |
+|---|---|---|---|
+| All | 1,315 | +0.0005 | -0.0014 to +0.0024 |
+| Big Bash | 355 | +0.0004 | -0.0035 to +0.0043 |
+| PSL | 248 | +0.0055 | +0.0016 to +0.0093 |
+| CPL | 192 | -0.0029 | -0.0088 to +0.0027 |
+| Internationals | 520 | -0.0005 | -0.0035 to +0.0023 |
+
+**The movement test.** For a price path $\pi_0, \dots, \pi_T$ ending at 0 or 1, honest odds satisfy $E\sum(\pi_{t+1}-\pi_t)^2 = E[\pi_0(1-\pi_0)]$. The ratio of the two sides should be 1.
+
+| | IPL 2019 to 2026, 534 matches | Other leagues, 1,315 matches |
+|---|---|---|
+| Engine | 0.97 (0.91 to 1.04) | 0.97 (0.93 to 1.01) |
+| Engine, corrected | 0.60 (0.55 to 0.64) | 0.56 (0.54 to 0.59) |
+| Logistic benchmark | 0.77 (0.70 to 0.86) | 0.72 (0.68 to 0.77) |
+
+The engine starts with an advantage here, because its price is built as an average over the next ball. It still has to get those next-ball odds right to pass on real matches. For internationals alone it falls just short, at 0.93 (0.87 to 0.99).
+
+The correction in section 2 therefore trades consistency for accuracy, and the accuracy is unproven: 0.0065 better on the 2025 and 2026 IPL seasons (range -0.0006 to 0.0137) and 0.0006 worse elsewhere. The headline scores keep the correction, because that is what I committed to before opening the test seasons. The optimiser below and the game use the uncorrected price.
+
+## 7. Optimal quotes
+
+Fair prices are a martingale, so the variance of profit from holding a position is the sum of its one-ball variances. That makes the problem solvable exactly, by dynamic programming. With position $q$, state $s$, next state $s'$ and risk setting $\lambda$:
+
+$$W(s,q) = \max_{\delta_a,\delta_b}\; E\big[\text{spread earned} - \text{loss to insiders} - \lambda q'^2\sigma^2(s) + W(s',q')\big]$$
+
+Quotes sit on a quarter-point grid from 0 to 12 points, and positions run from -20 to 20. The approach follows [Feil and Nendel (2026)](https://arxiv.org/abs/2607.17991), who solve market making for contracts that settle at 0 or 1. Here the price process is a cricket match, so every jump and its chance is known. One simplification: the optimiser allows one customer a ball, and the simulation allows two.
+
+The rules it is compared with are every mix of five widths, eight leans and two jump widths. Where no single rule has the same swing, two are blended.
+
+## 8. Related work
+
+- [Mishra (2026)](https://arxiv.org/abs/2608.14696) builds the same kind of backward-induction engine for IPL chases. He argues that exact attribution and calibrated odds can't come from one model, which is what section 6 finds from a different direction. I found the paper after building this. This project also covers the first innings, other leagues, market making and optimal quotes.
+- [Norton, Gray and Faff (2015)](https://papers.ssrn.com/sol3/Delivery.cfm/SSRN_ID2465536_code246387.pdf?abstractid=2465536) test Betfair prices in one-day internationals and report overreaction in the first innings.
+- [George Negus's cricket model](https://github.com/georgenegus/cricket-win-probability) compares a model with Betfair over thousands of matches. It loses to the market before play, and adds a little in T20 chases. That is a realistic target for the Betfair comparison here.
+
+## 9. Tracking a shot from television
 
 1. **Fix the clock.** Every sixth frame of the clip repeats, so it plays 1.2 times too slowly. The repeats come out first.
 2. **Solve the cameras.** Each camera has one position, plus pan, tilt, roll and zoom per frame. The creases have fixed sizes under the Laws of Cricket. Grass texture, matched between frames, carries the solve through the pan.
@@ -97,6 +137,6 @@ The camera positions, the ball's direction and the rope come from the whole clip
 
 `scan.py` splits a longer video into shots and picks out deliveries. On two test clips it found all six bowling-end shots among 17, with no false alarms. That is a small sample.
 
-## 7. Betfair prices
+## 10. Betfair prices
 
 `python -m cricketdesk.betfair FOLDER` reads historical Match Odds files. The prices belong to Betfair, so none are included. Cricsheet has no clock times, so the comparison leans on two moments that need no guess about pace: just before play, and the innings break. The ball-by-ball comparison is approximate.

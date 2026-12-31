@@ -28,8 +28,9 @@ def price_seasons(balls, matches, cache):
             continue
         engine = kernel.Engine(balls, year)
         d = rated[(rated.year == year) & (rated.left > 0)].copy()
-        if year == TEST[0]:  # the grids drawn in the videos
-            np.savez_compressed(cache / f"grid{year}.npz", v=engine.v.astype("f4"), q2=engine.q2.astype("f4"))
+        if year >= 2019:  # every state's odds and price, used by the other scripts
+            grids = dict(q1=engine.q1.astype("f4"), q2=engine.q2.astype("f4"), u=engine.u, v=engine.v)
+            np.savez(cache / f"grid{year}.npz", **grids)
         d["raw"] = np.clip(engine.price(d), 0.002, 0.998)
         d["true_raw"] = engine.price(d)
         seasons[year] = (d, engine.outcomes(d), engine.after(d))

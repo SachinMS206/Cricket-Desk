@@ -73,3 +73,21 @@ def wicket_clustering(d, hazard):
         actual, expected = d.out.values[keep].sum(), hazard[keep].sum()
         rows.append([low, high, float(actual / expected), float(np.sqrt(actual) / expected), int(keep.sum())])
     return rows
+
+
+def movement(d, column):
+    """Augenblick and Rabin (2021): honest odds move, on average, exactly as much as uncertainty falls.
+    Returns, per match, the sum of squared moves and the uncertainty resolved, both on a 0 to 1 scale."""
+    rows = []
+    for _, g in d.groupby("id", sort=False):
+        path = np.r_[g[column].values, float(g.y1.iloc[0])]
+        rows.append((np.sum(np.diff(path) ** 2), path[0] * (1 - path[0])))
+    return np.array(rows)
+
+
+def movement_ratio(rows, n=4000, seed=0):
+    """Movement over uncertainty resolved, with a 95% range from resampling matches. 1 is honest."""
+    pick = np.random.default_rng(seed).integers(0, len(rows), (n, len(rows)))
+    draws = rows[pick].sum(1)
+    total = rows.sum(0)
+    return [float(total[0] / total[1]), *np.percentile(draws[:, 0] / draws[:, 1], [2.5, 97.5]).tolist()]

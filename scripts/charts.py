@@ -123,6 +123,43 @@ def robustness():
     fig.savefig(ROOT / "charts" / "robustness.png", dpi=130)
 
 
+
+def leagues():
+    r = json.loads((ROOT / "results" / "other_leagues.json").read_text())
+    o = json.loads((ROOT / "results" / "optimal_desk.json").read_text())["as assumed"]
+    fig, ax = plt.subplots(1, 3, figsize=(16, 5.2), layout="constrained")
+    rows = [("All four", r["all"])]
+    for key, name in (("bbl", "Big Bash"), ("psl", "PSL"), ("cpl", "CPL"), ("t20i", "T20 internationals")):
+        rows.append((name, r["by_league"][key]))
+    for y, (name, v) in enumerate(rows[::-1]):
+        mid, low, high = v["engine_minus_benchmark"]
+        ax[0].plot([low, high], [y, y], color=PINK if y == 4 else GREEN, lw=5, alpha=0.4)
+        ax[0].plot(mid, y, "o", color=PINK if y == 4 else GREEN, ms=9)
+    ax[0].axvline(0, color=INK, lw=1)
+    ax[0].set_yticks(range(5), [f"{n}\n{v['matches']:,} matches" for n, v in rows[::-1]])
+    ax[0].set(title="Still a tie, on 1,315 new matches", xlabel="engine's error minus benchmark's (left is better)")
+    ax[0].xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.005))
+    names = {"raw": "engine", "price": "engine,\ncorrected", "benchmark": "simple\nmodel"}
+    for dx, key, label, colour in ((-0.1, "ipl", "IPL", GREEN), (0.1, "all", "other leagues", PINK)):
+        m = np.array([r[key]["movement"][k] for k in names])
+        ax[1].vlines(np.arange(3) + dx, m[:, 1], m[:, 2], color=colour, lw=5, alpha=0.4)
+        ax[1].plot(np.arange(3) + dx, m[:, 0], "o", color=colour, ms=9, label=label)
+    ax[1].axhline(1, color=INK, lw=1)
+    ax[1].set_xticks(range(3), names.values())
+    ax[1].set(title="Do prices move the right amount?", ylabel="movement (1 is honest)", ylim=(0.4, 1.15))
+    ax[1].legend(frameon=False, loc="lower left")
+    best, edge = np.array([[v["swing"], v["income"]] for v in o["rows"]]), np.array([e[:2] for e in o["edge"]])
+    cloud = np.array([c[:2] for c in o["rules"]])
+    ax[2].plot(cloud[:, 0], cloud[:, 1], "o", color=GREY, alpha=0.45, ms=6, label="simple rules")
+    ax[2].plot(edge[:, 0], edge[:, 1], color=GREEN, lw=2.5, label="best of the rules")
+    ax[2].plot(best[:, 0], best[:, 1], "o-", color=PINK, lw=2.5, ms=8, label="solved")
+    ax[2].set(title="More income for the same risk", xlim=(35, 140), ylim=(60, 110))
+    ax[2].set(xlabel="swing in profit per match, £", ylabel="average profit per match, £")
+    ax[2].legend(frameon=False, loc="lower right")
+    fig.savefig(ROOT / "charts" / "leagues.png", dpi=130)
+
+
 if __name__ == "__main__":
     main()
     robustness()
+    leagues()
