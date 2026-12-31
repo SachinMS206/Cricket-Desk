@@ -1,10 +1,10 @@
 # Cricket Desk
 
-[![tests](https://github.com/SachinMS206/cricket-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/SachinMS206/cricket-desk/actions/workflows/tests.yml)
+[![tests](https://github.com/SachinMS206/Cricket-Desk/actions/workflows/tests.yml/badge.svg)](https://github.com/SachinMS206/Cricket-Desk/actions/workflows/tests.yml)
 
 I built a trading desk for cricket. It prices a T20 match after every ball, quotes a buy and a sell price, manages the risk, and gets tested on seasons it has never seen.
 
-**[Trade a match](https://sachinms206.github.io/cricket-desk/)** · **[See one shot priced in 3D](https://sachinms206.github.io/cricket-desk/replay.html)** · [Technical write-up](DETAILS.md)
+**[Trade a match](https://sachinms206.github.io/Cricket-Desk/)** · **[See one shot priced in 3D](https://sachinms206.github.io/Cricket-Desk/replay.html)** · [Technical write-up](DETAILS.md)
 
 ![How the desk works: learn each ball, price backwards from the end, quote both sides, test, control risk](media/how-the-desk-works.gif)
 
@@ -77,7 +77,7 @@ The same idea at a smaller scale: will this ball reach the rope? I tracked a cov
 ## Run it
 
 ```bash
-git clone https://github.com/SachinMS206/cricket-desk && cd cricket-desk
+git clone https://github.com/SachinMS206/Cricket-Desk && cd Cricket-Desk
 pip install -e ".[test,charts]"
 pytest -q                               # a few seconds, no download needed
 python tracking/forecast.py             # price the tracked shot
